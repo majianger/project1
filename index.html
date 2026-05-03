@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>花园迷宫3D</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r132/three.min.js"></script>
+</head>
+<body>
+    <div id="app">
+        <!-- 登录页面 -->
+        <div id="login-page" class="page active">
+            <div class="login-container">
+                <h1>🌿 花园迷宫3D 🌿</h1>
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="login-username">用户名</label>
+                        <input type="text" id="login-username" placeholder="请输入用户名" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">密码</label>
+                        <input type="password" id="login-password" placeholder="请输入密码" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">登录</button>
+                        <button type="button" class="btn btn-secondary" id="show-register">注册</button>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-link" id="show-change-password">修改密码</button>
+                    </div>
+                </form>
+                <div id="login-message" class="message"></div>
+            </div>
+        </div>
+
+        <!-- 注册页面 -->
+        <div id="register-page" class="page">
+            <div class="register-container">
+                <h1>🌿 用户注册 🌿</h1>
+                <form id="register-form">
+                    <div class="form-group">
+                        <label for="register-username">用户名</label>
+                        <input type="text" id="register-username" placeholder="请输入用户名" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-password">密码</label>
+                        <input type="password" id="register-password" placeholder="请输入密码" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-confirm-password">确认密码</label>
+                        <input type="password" id="register-confirm-password" placeholder="请再次输入密码" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">注册</button>
+                        <button type="button" class="btn btn-secondary" id="show-login">返回登录</button>
+                    </div>
+                </form>
+                <div id="register-message" class="message"></div>
+            </div>
+        </div>
+
+        <!-- 修改密码页面 -->
+        <div id="change-password-page" class="page">
+            <div class="change-password-container">
+                <h1>🌿 修改密码 🌿</h1>
+                <form id="change-password-form">
+                    <div class="form-group">
+                        <label for="change-username">用户名</label>
+                        <input type="text" id="change-username" placeholder="请输入用户名" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="change-old-password">原密码</label>
+                        <input type="password" id="change-old-password" placeholder="请输入原密码" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="change-new-password">新密码</label>
+                        <input type="password" id="change-new-password" placeholder="请输入新密码" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="change-confirm-password">确认新密码</label>
+                        <input type="password" id="change-confirm-password" placeholder="请再次输入新密码" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">修改密码</button>
+                        <button type="button" class="btn btn-secondary" id="show-login-from-change">返回登录</button>
+                    </div>
+                </form>
+                <div id="change-password-message" class="message"></div>
+            </div>
+        </div>
+
+        <!-- 角色选择页面 -->
+        <div id="character-select-page" class="page">
+            <div class="character-container">
+                <h1>🌿 选择你的角色 🌿</h1>
+                <div class="character-grid" id="character-grid">
+                    <!-- 角色将通过JavaScript动态生成 -->
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-primary" id="start-game">开始游戏</button>
+                    <button type="button" class="btn btn-secondary" id="view-records">通关记录</button>
+                    <button type="button" class="btn btn-secondary" id="logout">退出登录</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 游戏页面 -->
+        <div id="game-page" class="page">
+            <div class="game-container">
+                <div class="game-header">
+                    <h1>🌿 花园迷宫3D 🌿</h1>
+                    <div class="game-info">
+                        <span id="game-time">时间: 00:00</span>
+                        <button type="button" class="btn btn-secondary" id="back-to-character">返回选择</button>
+                    </div>
+                </div>
+                <div id="game-canvas-container"></div>
+                <div class="game-controls">
+                    <div class="control-info">
+                        <p>使用方向键控制移动：</p>
+                        <p>⬆️ 前进 | ⬇️ 后退 | ⬅️ 左转 | ➡️ 右转</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 通关记录页面 -->
+        <div id="records-page" class="page">
+            <div class="records-container">
+                <h1>🌿 通关记录 🌿</h1>
+                <table id="records-table">
+                    <thead>
+                        <tr>
+                            <th>排名</th>
+                            <th>用户名</th>
+                            <th>角色</th>
+                            <th>时间</th>
+                            <th>迷宫大小</th>
+                            <th>日期</th>
+                        </tr>
+                    </thead>
+                    <tbody id="records-tbody">
+                        <!-- 记录将通过JavaScript动态生成 -->
+                    </tbody>
+                </table>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="back-from-records">返回</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 通关弹窗 -->
+    <div id="win-modal" class="modal">
+        <div class="modal-content">
+            <h2>🎉 恭喜通关！ 🎉</h2>
+            <p id="win-time"></p>
+            <div class="form-actions">
+                <button type="button" class="btn btn-primary" id="play-again">再玩一次</button>
+                <button type="button" class="btn btn-secondary" id="back-to-menu">返回菜单</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/characters.js"></script>
+    <script src="js/maze.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/records.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
