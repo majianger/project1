@@ -182,32 +182,22 @@ const Game = (() => {
 
     const createPlayer = () => {
         const character = Characters.getSelectedCharacter();
+        console.log('Creating player with character:', character);
         
         playerGroup = new THREE.Group();
         
-        let body;
-        try {
-            const bodyGeometry = new THREE.CapsuleGeometry(0.3, 0.5, 8, 16);
-            const bodyMaterial = new THREE.MeshLambertMaterial({ 
-                color: character.color 
-            });
-            body = new THREE.Mesh(bodyGeometry, bodyMaterial);
-        } catch (e) {
-            console.log('CapsuleGeometry not available, using alternative');
-            const bodyGeometry = new THREE.CylinderGeometry(0.3, 0.3, 0.5, 16);
-            const bodyMaterial = new THREE.MeshLambertMaterial({ 
-                color: character.color 
-            });
-            body = new THREE.Mesh(bodyGeometry, bodyMaterial);
-        }
-        
+        const bodyGeometry = new THREE.CylinderGeometry(0.3, 0.3, 0.5, 16);
+        const bodyMaterial = new THREE.MeshLambertMaterial({ 
+            color: new THREE.Color(character.color) 
+        });
+        const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
         body.position.y = 0.55;
         body.castShadow = true;
         playerGroup.add(body);
 
         const headGeometry = new THREE.SphereGeometry(0.35, 16, 16);
         const headMaterial = new THREE.MeshLambertMaterial({ 
-            color: character.color 
+            color: new THREE.Color(character.color) 
         });
         const head = new THREE.Mesh(headGeometry, headMaterial);
         head.position.y = 1.2;
@@ -237,14 +227,12 @@ const Game = (() => {
             player.y - Maze.MAZE_HEIGHT / 2
         );
 
+        console.log('Player created at position:', player.x, player.y);
         scene.add(playerGroup);
     };
 
     const updatePlayerPosition = () => {
-        if (!gameActive) return;
-
-        let dx = 0;
-        let dz = 0;
+        if (!gameActive || !player) return;
 
         if (keys['ArrowLeft']) {
             playerAngle += rotationSpeed;
@@ -252,6 +240,9 @@ const Game = (() => {
         if (keys['ArrowRight']) {
             playerAngle -= rotationSpeed;
         }
+
+        let dx = 0;
+        let dz = 0;
 
         if (keys['ArrowUp']) {
             dx = Math.sin(playerAngle) * playerSpeed;
@@ -263,13 +254,13 @@ const Game = (() => {
         }
 
         const newX = player.x + dx;
-        const newY = player.y + dz;
+        const newZ = player.y + dz;
 
-        if (!Maze.checkCollision(maze, newX, player.y)) {
+        if (dx !== 0 && !Maze.checkCollision(maze, newX, player.y)) {
             player.x = newX;
         }
-        if (!Maze.checkCollision(maze, player.x, newY)) {
-            player.y = newY;
+        if (dz !== 0 && !Maze.checkCollision(maze, player.x, newZ)) {
+            player.y = newZ;
         }
 
         playerGroup.position.set(
@@ -280,17 +271,15 @@ const Game = (() => {
 
         playerGroup.rotation.y = playerAngle;
 
-        const cameraOffset = {
-            x: Math.sin(playerAngle) * 8,
-            y: 6,
-            z: Math.cos(playerAngle) * 8
-        };
-
+        const cameraDistance = 8;
+        const cameraHeight = 6;
+        
         camera.position.set(
-            playerGroup.position.x - cameraOffset.x,
-            playerGroup.position.y + cameraOffset.y,
-            playerGroup.position.z - cameraOffset.z
+            playerGroup.position.x - Math.sin(playerAngle) * cameraDistance,
+            playerGroup.position.y + cameraHeight,
+            playerGroup.position.z - Math.cos(playerAngle) * cameraDistance
         );
+        
         camera.lookAt(
             playerGroup.position.x,
             playerGroup.position.y + 1,
