@@ -185,11 +185,22 @@ const Game = (() => {
         
         playerGroup = new THREE.Group();
         
-        const bodyGeometry = new THREE.CapsuleGeometry(0.3, 0.5, 8, 16);
-        const bodyMaterial = new THREE.MeshLambertMaterial({ 
-            color: character.color 
-        });
-        const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+        let body;
+        try {
+            const bodyGeometry = new THREE.CapsuleGeometry(0.3, 0.5, 8, 16);
+            const bodyMaterial = new THREE.MeshLambertMaterial({ 
+                color: character.color 
+            });
+            body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+        } catch (e) {
+            console.log('CapsuleGeometry not available, using alternative');
+            const bodyGeometry = new THREE.CylinderGeometry(0.3, 0.3, 0.5, 16);
+            const bodyMaterial = new THREE.MeshLambertMaterial({ 
+                color: character.color 
+            });
+            body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+        }
+        
         body.position.y = 0.55;
         body.castShadow = true;
         playerGroup.add(body);
